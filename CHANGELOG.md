@@ -36,6 +36,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   code path.
 
 ### Fixed
+- The `tmux.service` drop-in no longer saves at shutdown at all; the README
+  section is rewritten accordingly ("Never save at shutdown"). The previous
+  `tmux has-session` guard was insufficient: the sessions can be alive when
+  the guard runs and die mid-dump, because systemd stops the pane scopes in
+  parallel — the empty-save clobbering recurred. Continuum's periodic autosave
+  (`@continuum-save-interval`) is now the sole source of truth, so the newest
+  save is at most one interval old (tmux-plugins/tmux-continuum#94).
 - README documents guarding the `tmux.service` shutdown save with a systemd
   drop-in (`systemctl --user edit tmux.service`). tmux ≥ 3.4 runs panes in
   their own transient scopes, which systemd stops in parallel with the service
